@@ -18,6 +18,7 @@
       ];
       prebuiltTargets = {
         x86_64-linux = "x86_64-unknown-linux-gnu";
+        aarch64-linux = "aarch64-unknown-linux-gnu";
         x86_64-darwin = "x86_64-apple-darwin";
         aarch64-darwin = "aarch64-apple-darwin";
       };
@@ -81,6 +82,11 @@
             url = archiveUrl;
             hash = if hash == "" then lib.fakeHash else hash;
           };
+
+          # The released Linux binaries expect the libraries and the loader of a
+          # usual distribution.
+          nativeBuildInputs = lib.optional pkgs.stdenv.hostPlatform.isLinux pkgs.autoPatchelfHook;
+          buildInputs = lib.optional pkgs.stdenv.hostPlatform.isLinux pkgs.stdenv.cc.cc.lib;
 
           sourceRoot = ".";
           dontConfigure = true;
